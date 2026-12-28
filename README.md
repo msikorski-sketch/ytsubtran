@@ -269,6 +269,11 @@ or incomplete state files are ignored. This resumes from a **completed transcrip
 an interrupted ASR run itself still starts over. Local Resolve conversion uses the
 original file's identity so repeating that conversion does not invalidate ASR state.
 
+If you corrected `video_EN.srt` by hand and run the tool on the same video again, the
+subtitles are written again from the saved transcription, **without your corrections**
+(burned and embedded subtitles too). Your version is kept next to it as
+`video_EN.srt.bak` (then `.bak2`, and so on; backups are never overwritten).
+
 To translate subtitles you already have — including files you corrected by hand —
 use a standalone mode that needs **no media, ffmpeg or ASR model**:
 

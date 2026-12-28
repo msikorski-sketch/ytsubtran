@@ -396,7 +396,7 @@ def translate_subtitle_file(path, translate_to, source_lang='auto', output_dir=N
         if any(os.path.realpath(output) == os.path.realpath(path) for output, _ in outputs):
             raise ValueError('Output would overwrite the source subtitle file')
         for output, text in outputs:
-            sw.atomic_write_text(output, text)
+            sw.save_output(output, text)
             print(f'   ✓ {output}')
         return True
     except (OSError, UnicodeError, ValueError, TranslationError, ImportError) as e:
@@ -429,15 +429,15 @@ def write_vtt(vtt_file, segments, texts=None):
     Zapisuje plik napisów w formacie WebVTT (.vtt) — używany m.in. w odtwarzaczach WWW.
     Różni się od SRT nagłówkiem 'WEBVTT' i kropką w znaczniku czasu.
     """
-    with open(vtt_file, 'w', encoding='utf-8') as f:
-        f.write('WEBVTT\n\n')
-        for _, segment, text in _cues(segments, texts):
-            start = format_timestamp_vtt(segment['start'])
-            end = format_timestamp_vtt(segment['end'])
-            # Goły "<" otwiera w VTT znacznik i ukrywa resztę napisu
-            text = text.replace('<', '&lt;').replace('-->', '--&gt;')
-            f.write(f'{start} --> {end}\n')
-            f.write(f'{text}\n\n')
+    from subtitle_workflow import save_output
+    blocks = ['WEBVTT\n\n']
+    for _, segment, text in _cues(segments, texts):
+        start = format_timestamp_vtt(segment['start'])
+        end = format_timestamp_vtt(segment['end'])
+        # Goły "<" otwiera w VTT znacznik i ukrywa resztę napisu
+        text = text.replace('<', '&lt;').replace('-->', '--&gt;')
+        blocks.append(f'{start} --> {end}\n{text}\n\n')
+    save_output(vtt_file, ''.join(blocks))
 
 
 def write_srt(srt_file, segments, texts=None):
@@ -448,14 +448,13 @@ def write_srt(srt_file, segments, texts=None):
     - texts: opcjonalna lista tekstów nadpisująca 'text' z segmentów
              (używana dla wersji przetłumaczonej)
     """
-    with open(srt_file, 'w', encoding='utf-8') as f:
-        for i, segment, text in _cues(segments, texts):
-            start = format_timestamp_srt(segment['start'])
-            end = format_timestamp_srt(segment['end'])
-
-            f.write(f'{i}\n')
-            f.write(f'{start} --> {end}\n')
-            f.write(f'{text}\n\n')
+    from subtitle_workflow import save_output
+    blocks = []
+    for i, segment, text in _cues(segments, texts):
+        start = format_timestamp_srt(segment['start'])
+        end = format_timestamp_srt(segment['end'])
+        blocks.append(f'{i}\n{start} --> {end}\n{text}\n\n')
+    save_output(srt_file, ''.join(blocks))
 
 
 def show_whisper_installation_guide():
@@ -954,6 +953,8 @@ def _finalize_subtitle_files(video_file, segments, full_text, detected_lang,
     lub Google Translate), zapis wersji przetłumaczonej oraz wtopienie/
     osadzenie napisów w wideo.
     """
+    from subtitle_workflow import save_output
+
     # Gdzie zapisać napisy: w output_dir (jeśli podano) lub obok pliku wideo
     if output_dir:
         os.makedirs(output_dir, exist_ok=True)
@@ -969,8 +970,7 @@ def _finalize_subtitle_files(video_file, segments, full_text, detected_lang,
 
     print(f'\n💾 Saving subtitles (original): {srt_orig}')
     write_srt(srt_orig, segments)
-    with open(txt_orig, 'w', encoding='utf-8') as f:
-        f.write(full_text)
+    save_output(txt_orig, full_text)
     created_files.append(srt_orig)
     created_files.append(txt_orig)
     if also_vtt:
@@ -1004,8 +1004,7 @@ def _finalize_subtitle_files(video_file, segments, full_text, detected_lang,
 
         print(f'\n💾 Saving subtitles (translation): {srt_tgt}')
         write_srt(srt_tgt, segments, texts=translated_texts)
-        with open(txt_tgt, 'w', encoding='utf-8') as f:
-            f.write('\n'.join(t.strip() for t in translated_texts))
+        save_output(txt_tgt, '\n'.join(t.strip() for t in translated_texts))
         created_files.append(srt_tgt)
         created_files.append(txt_tgt)
         if also_vtt:

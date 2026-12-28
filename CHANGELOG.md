@@ -22,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   `--remote-components` option that every download uses.
 
 ### Added
+- **Backups of corrected subtitles:** running the tool again no longer destroys
+  subtitles or transcripts you corrected by hand. A file whose text would change is
+  first kept as `video_EN.srt.bak` (then `.bak2`, and so on).
 - **Local diagnostics:** `--doctor` (and `--doctor --json`) reports the actual
   interpreter/source, commit/local changes, dependency import errors, GPU access,
   model cache, free disk space and Gemini key presence without API requests or

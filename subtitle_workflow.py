@@ -5,6 +5,7 @@ import json
 import math
 import os
 import re
+import shutil
 import stat
 import tempfile
 
@@ -40,6 +41,32 @@ def atomic_write_text(path, text, private=False):
     finally:
         if os.path.exists(temporary):
             os.remove(temporary)
+
+
+def save_output(path, text):
+    """Write a subtitle/transcript file, first keeping a different existing one.
+
+    The existing file may hold corrections made by hand. Backups are never overwritten:
+    "video_EN.srt.bak", then "video_EN.srt.bak2" and so on.
+    """
+    def content(data):
+        return data.replace(b'\r\n', b'\n')
+
+    if os.path.isfile(path):
+        with open(path, 'rb') as stream:
+            old = content(stream.read())
+        if old != content(text.encode('utf-8')):
+            number, backup = 1, path + '.bak'
+            while os.path.exists(backup):
+                with open(backup, 'rb') as stream:
+                    if content(stream.read()) == old:
+                        break
+                number += 1
+                backup = f'{path}.bak{number}'
+            else:
+                shutil.copy2(path, backup)
+            print(f'   ↩ {os.path.basename(path)} had different text; it is kept as {backup}')
+    atomic_write_text(path, text)
 
 
 def media_identity(path):
