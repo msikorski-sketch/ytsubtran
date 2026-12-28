@@ -90,6 +90,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- Google translation works for Chinese (`zh`), Cantonese, Hebrew and other languages whose
+  code differs from Google's, and accepts `PL` or `pt-BR`. Every segment failed before
+  with `LanguageNotSupportedException`.
 - Generated SRT/VTT files no longer contain empty cues, and an empty line inside a
   translated cue no longer hides the text after it. Such files were also refused by
   `--subtitle-file`.

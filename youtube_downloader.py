@@ -129,6 +129,26 @@ class TranslationError(Exception):
     """At least one subtitle segment could not be translated."""
 
 
+# Kody, które deep-translator zna pod inną nazwą niż Whisper, Qwen i użytkownicy
+GOOGLE_LANGUAGE_CODES = {
+    'zh': 'zh-CN', 'zh-cn': 'zh-CN', 'zh-hans': 'zh-CN', 'zh-sg': 'zh-CN',
+    'zh-tw': 'zh-TW', 'zh-hant': 'zh-TW', 'zh-hk': 'zh-TW',
+    'he': 'iw', 'jv': 'jw', 'nb': 'no', 'fil': 'tl', 'mni-mtei': 'mni-Mtei',
+}
+# Języki rozpoznawane przez Whispera, których deep-translator nie zna wcale.
+# Jako źródło wystarczy 'auto' (Google wykryje język sam).
+GOOGLE_AUTO_SOURCES = {'yue', 'nn', 'bo', 'br', 'oc', 'fo', 'ba'}
+
+
+def google_language(code, source=False):
+    """Kod języka dla Google: 'zh' -> 'zh-CN', 'PL' -> 'pl', 'pt-BR' -> 'pt'."""
+    code = (code or 'auto').strip().lower()
+    if code in GOOGLE_LANGUAGE_CODES:
+        return GOOGLE_LANGUAGE_CODES[code]
+    code = code.split('-')[0]
+    return 'auto' if source and code in GOOGLE_AUTO_SOURCES else GOOGLE_LANGUAGE_CODES.get(code, code)
+
+
 def translate_texts(texts, target_lang, source_lang='auto', max_workers=8):
     """
     Tłumaczy listę tekstów na język docelowy używając Google Translate.
@@ -143,7 +163,8 @@ def translate_texts(texts, target_lang, source_lang='auto', max_workers=8):
 
     from deep_translator import GoogleTranslator
 
-    src = source_lang or 'auto'  # Google używa 'auto' do auto-wykrywania źródła
+    src = google_language(source_lang, source=True)
+    target_lang = google_language(target_lang)
     total = len(texts)
 
     def work(item):
