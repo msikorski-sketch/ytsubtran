@@ -34,7 +34,7 @@ def local_downloads(monkeypatch):
         calls.append(command)
         video_id = yt.video_id_from_url(command[-1])
         template = command[command.index('-o') + 1]
-        filename = template.replace('%(title)s', 'Same title').replace('%(id)s', video_id)
+        filename = template.replace('%(title).180B', 'Same title').replace('%(id)s', video_id)
         path = Path(filename.replace('%(ext)s', 'mp4'))
         if path.exists():
             message = f'{path} has already been downloaded'

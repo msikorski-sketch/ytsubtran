@@ -90,6 +90,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- Videos with a long Japanese, Chinese or other non-Latin title can be downloaded. The
+  file name was over the 255-byte limit ("File name too long"); the title part is now
+  cut at 180 bytes.
 - Local files such as `Talk: part 1.mp4` or `-clip.mp4` work: ffmpeg took the name for
   a protocol or an option. `~` is now expanded in `--output-dir=~/x`, `--file=~/x` and at
   the output folder prompt; before, a folder named `~` was created and the subtitles

@@ -2233,8 +2233,10 @@ def download_youtube(raw_url, format_choice='mp4', generate_subs=False, whisper_
     else:
         output_dir = os.getcwd()
     # ID rozróżnia filmy o tym samym tytule, zakres rozróżnia ich fragmenty.
+    # Nazwa pliku ma limit 255 BAJTÓW, a tytuł po japońsku (100 znaków) zajmuje
+    # do 300. 180 zostawia miejsce na ID, zakres i dopiski (.part, _PL_hardsub...).
     output_template = os.path.join(
-        output_dir, f'%(title)s [%(id)s]{fragment_suffix(section_args)}.%(ext)s')
+        output_dir, f'%(title).180B [%(id)s]{fragment_suffix(section_args)}.%(ext)s')
 
     # Czysty link playlisty: yt-dlp pobierze WSZYSTKIE pozycje (--no-playlist
     # chroni tylko linki do pojedynczego filmu z doklejonym &list=...).

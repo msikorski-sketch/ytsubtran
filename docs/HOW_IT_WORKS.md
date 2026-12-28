@@ -749,7 +749,7 @@ Two operational flags worth highlighting:
   the "confirm you're not a bot" check — the most common downloads our diagnosis
   flags as needing a login.
 - **`--output-dir DIR`** redirects where files land. For downloads we build the
-  yt-dlp output template as `os.path.join(output_dir, '%(title)s [%(id)s].%(ext)s')`
+  yt-dlp output template as `os.path.join(output_dir, '%(title).180B [%(id)s].%(ext)s')`
   (with an extra range suffix for fragments); for
   subtitles we compute the base name inside that directory. The directory is created
   with `os.makedirs(..., exist_ok=True)` if missing.
