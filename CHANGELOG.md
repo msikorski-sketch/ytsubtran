@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   generates them, as before).
 - **Python 3.11 is now the minimum** (was 3.9). Python 3.9 and 3.10 no longer get
   security fixes, and current `yt-dlp` and `google-genai` releases need 3.11.
+- The minimum `yt-dlp` is now 2025.11.12. Older versions reject the
+  `--remote-components` option that every download uses.
 
 ### Added
 - **Local diagnostics:** `--doctor` (and `--doctor --json`) reports the actual

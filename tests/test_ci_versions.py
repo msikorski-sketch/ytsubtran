@@ -23,3 +23,14 @@ def test_minimum_python_is_the_same_everywhere():
     assert f'Python-{minimum}%2B' in readme
     assert f'**Python {minimum}+**' in readme
     assert project['tool']['ruff']['target-version'] == 'py' + minimum.replace('.', '')
+
+
+def test_minimum_ytdlp_knows_every_flag_we_pass():
+    # --remote-components first appeared in 2025.11.12; older releases stop with
+    # "no such option" before downloading anything.
+    pinned = [line for line in _project()['project']['dependencies'] if line.startswith('yt-dlp')]
+    requirements = (ROOT / 'requirements.txt').read_text(encoding='utf-8').splitlines()
+    pinned += [line for line in requirements if line.startswith('yt-dlp')]
+    assert len(pinned) == 2
+    for line in pinned:
+        assert tuple(map(int, line.split('>=')[1].split('.'))) >= (2025, 11, 12)

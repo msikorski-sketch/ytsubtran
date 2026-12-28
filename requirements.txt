@@ -1,5 +1,5 @@
 # Core dependencies
-yt-dlp>=2025.1.1
+yt-dlp>=2025.11.12
 openai-whisper>=20240930
 deep-translator>=1.11.4
 
