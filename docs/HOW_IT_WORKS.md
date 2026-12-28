@@ -812,7 +812,7 @@ wheel, import its Qwen module in an isolated process, exercise translation failu
 with fake API clients, and use real ffmpeg and yt-dlp with local media.
 
 A GitHub Actions workflow (`.github/workflows/ci.yml`) runs `ruff` (lint) and
-`pytest` on every push and pull request, across Python 3.9 and 3.12. Because the
+`pytest` on every push and pull request, across Python 3.11 and 3.14. Because the
 tests don't need model weights, CI installs `pytest`, `ruff`, build tools, yt-dlp
 and ffmpeg. No transcription models or remote API credentials are needed.
 

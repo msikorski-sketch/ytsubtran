@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/msikorski-sketch/ytsubtran/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/msikorski-sketch/ytsubtran/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.9%2B-blue?logo=python&logoColor=white">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.11%2B-blue?logo=python&logoColor=white">
   <img alt="Whisper" src="https://img.shields.io/badge/AI-OpenAI%20Whisper-412991?logo=openai&logoColor=white">
   <img alt="GPU" src="https://img.shields.io/badge/GPU-CUDA%20accelerated-76B900?logo=nvidia&logoColor=white">
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey">
@@ -105,7 +105,7 @@ That's it. Subtitles (`.srt` + `.txt`) appear next to the downloaded file.
 
 ## 📦 Installation
 
-You need **Python 3.9+** and **ffmpeg** on your PATH.
+You need **Python 3.11+** and **ffmpeg** on your PATH.
 
 ```bash
 python -m venv .venv

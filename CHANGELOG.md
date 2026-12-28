@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **`--file` with `--resolve`/`--resolve-linux` only converts** the file. Subtitles
   are generated only with `--subs` or `--translate-to` (a bare `--file` still
   generates them, as before).
+- **Python 3.11 is now the minimum** (was 3.9). Python 3.9 and 3.10 no longer get
+  security fixes, and current `yt-dlp` and `google-genai` releases need 3.11.
 
 ### Added
 - **Local diagnostics:** `--doctor` (and `--doctor --json`) reports the actual

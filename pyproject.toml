@@ -7,7 +7,7 @@ name = "ytsubtran"
 version = "1.0.0"
 description = "Download YouTube videos and auto-generate or translate subtitles with OpenAI Whisper."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = { text = "LicenseRef-MITNC-1.1" }
 authors = [{ name = "Michał Sikorski" }]
 keywords = ["whisper", "subtitles", "yt-dlp", "transcription", "translation", "youtube", "srt"]
@@ -44,7 +44,7 @@ ytsubtran = "youtube_downloader:main"
 
 [tool.ruff]
 line-length = 120
-target-version = "py39"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]
