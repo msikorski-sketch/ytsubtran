@@ -42,3 +42,8 @@ def test_every_listed_code_is_accepted_by_the_real_library():
     translator = pytest.importorskip('deep_translator').GoogleTranslator
     for code in yt.GOOGLE_LANGUAGE_CODES.values():
         translator(source='auto', target=code)
+
+
+@pytest.mark.parametrize('raw', ['[{"translation": "ala"}]', '[["ala"]]'])
+def test_gemini_objects_are_not_written_as_subtitles(raw):
+    assert yt.parse_gemini_translation(raw, 1) is None

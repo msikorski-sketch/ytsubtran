@@ -259,6 +259,8 @@ def parse_gemini_translation(raw, expected_n):
         data = lists[0] if len(lists) == 1 else None
     if not isinstance(data, list) or len(data) != expected_n:
         return None
+    if any(isinstance(item, (dict, list)) for item in data):
+        return None  # np. [{"translation": "..."}] — str() wpisałoby to do napisów
     return [str(item).strip() if item is not None else '' for item in data]
 
 

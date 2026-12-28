@@ -90,6 +90,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- A Gemini answer made of objects (`[{"translation": "..."}]`) is rejected and Google is
+  used instead. Before, that raw structure was written into the subtitles.
 - Google translation works for Chinese (`zh`), Cantonese, Hebrew and other languages whose
   code differs from Google's, and accepts `PL` or `pt-BR`. Every segment failed before
   with `LanguageNotSupportedException`.
