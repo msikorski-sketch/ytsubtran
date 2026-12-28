@@ -90,6 +90,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- The Resolve marker script no longer puts the inserts of `lecture 10` on the timeline of
+  `lecture 1` when the latter has no cut list.
 - `--embed` works for camera files with a timecode track and MKV files with attached fonts.
   MP4 cannot hold these tracks, and ffmpeg stopped with an error.
 - A full disk no longer erases the download index, the clipboard queue or

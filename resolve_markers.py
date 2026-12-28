@@ -89,7 +89,7 @@ def list_for_video(video_path, lists):
         if os.path.basename(p) == exact:
             return p
     for p in lists:
-        if os.path.basename(p).startswith(base):
+        if os.path.basename(p).startswith(base + '_'):
             return p
     return None
 
@@ -260,7 +260,7 @@ def main():
     list_name = os.path.basename(cutlist)
     if src:
         vbase = os.path.splitext(os.path.basename(src))[0]
-        if not list_name.startswith(vbase):
+        if not list_name.startswith(vbase + '_'):
             print(f'⚠️  Note: current timeline video "{vbase}" does not match list '
                   f'"{list_name}". Markers go on the CURRENT timeline — make sure '
                   'it is the right video.')
