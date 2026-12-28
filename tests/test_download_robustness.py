@@ -61,3 +61,16 @@ def test_long_non_ascii_title_fits_the_file_name_limit(playlist, tmp_path, capsy
     saved, = (tmp_path / 'out').glob('*.mp4')
     assert saved.name.startswith('日本語') and saved.name.endswith(' [good].mp4')
     assert len(saved.name.encode()) <= 200
+
+
+@pytest.mark.parametrize('force', [False, True])
+def test_mp3_fallback_keeps_the_video_downloaded_earlier(playlist, tmp_path, force):
+    """The server offers only a combined MP4, so mp3 falls back to format "best"."""
+    url = playlist.replace('playlist.rss', 'good.mp4')
+    out = tmp_path / 'out'
+    yt.download_youtube(url, output_dir=str(out))
+    video, = out.glob('*.mp4')
+    before = (video.read_bytes(), video.stat().st_mtime_ns)
+    yt.download_youtube(url, output_dir=str(out), format_choice='mp3', force_download=force)
+    assert video.exists() and (video.read_bytes(), video.stat().st_mtime_ns) == before
+    assert len(list(out.glob('*.mp3'))) == (0 if force else 1)

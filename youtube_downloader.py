@@ -1114,6 +1114,13 @@ def download_filename_matches(path, video_id, section_args=None):
     return stem.endswith(f'[{video_id}]{fragment_suffix(section_args)}')
 
 
+def has_downloaded_video(output_dir, video_id=None, section_args=None):
+    """Czy w katalogu leży już film o tym ID (bez ID, np. playlista: jakikolwiek)?"""
+    return any(f.lower().endswith(MEDIA_EXTENSIONS['mp4'])
+               and (not video_id or download_filename_matches(f, video_id, section_args))
+               for f in os.listdir(output_dir))
+
+
 def detect_downloaded_file(before_files, output_dir, format_choice, video_id=None, section_args=None):
     """
     Wykrywa pobrany plik porównując zawartość katalogu sprzed i po pobraniu.
@@ -2367,6 +2374,14 @@ def download_youtube(raw_url, format_choice='mp4', generate_subs=False, whisper_
              'Best format with audio extraction',
              ['-x', '--audio-format', 'mp3']),
         ]
+        # Format "best" to MP4 o tej samej nazwie co wcześniej pobrany film: yt-dlp
+        # wziąłby go jako źródło dźwięku i po konwersji SKASOWAŁ. Przy wymuszeniu
+        # najpierw by go nadpisał (zwykle wersją 360p), więc wtedy ta próba odpada.
+        if has_downloaded_video(output_dir, video_id, section_args):
+            if force_download:
+                strategies.pop()
+            else:
+                strategies[-1][2].append('--keep-video')
     else:
         print('Unsupported format.')
         return

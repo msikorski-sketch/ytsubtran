@@ -90,6 +90,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- `--format mp3` no longer deletes the MP4 of the same video. When the audio-only formats
+  were unavailable, the last fallback used the MP4 already in the folder as its source,
+  and yt-dlp removed it after the conversion.
 - Videos with a long Japanese, Chinese or other non-Latin title can be downloaded. The
   file name was over the 255-byte limit ("File name too long"); the title part is now
   cut at 180 bytes.
