@@ -178,7 +178,7 @@ def test_key_write_failure_is_not_reported_as_success(tmp_path, monkeypatch, cap
     monkeypatch.setattr(yt, 'APP_CONFIG_PATH', str(config))
     monkeypatch.setattr(inserts.sys, 'stdin', types.SimpleNamespace(isatty=lambda: True))
     monkeypatch.setattr(inserts.getpass, 'getpass', lambda prompt: 'not-saved-key')
-    def fail(*args):
+    def fail(*args, **kwargs):
         raise OSError('disk unavailable')
     monkeypatch.setattr(sw, 'atomic_write_text', fail)
     monkeypatch.setattr(sys, 'argv', ['ytsubtran', '--set-gemini-key'])

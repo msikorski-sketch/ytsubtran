@@ -5,6 +5,7 @@ import json
 import math
 import os
 import re
+import stat
 import tempfile
 
 
@@ -14,8 +15,16 @@ _TIMING = re.compile(rf'^(?P<start>{_STAMP})[ \t]+-->[ \t]+(?P<end>{_STAMP})(?:[
 _MARKUP = re.compile(r'<[^>\n]+>|\{\\[^}\n]*\}')
 
 
-def atomic_write_text(path, text):
-    """Replace a complete file, never expose a truncated checkpoint/output."""
+# mkstemp always creates 0600 files. Read once: os.umask() can only be read by setting it.
+_UMASK = os.umask(0)
+os.umask(_UMASK)
+
+
+def atomic_write_text(path, text, private=False):
+    """Replace a complete file, never expose a truncated checkpoint/output.
+
+    The file gets the usual permissions (or keeps its own) unless it is private.
+    """
     path = os.path.abspath(path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix='.ytsubtran-', dir=os.path.dirname(path))
@@ -24,6 +33,9 @@ def atomic_write_text(path, text):
             stream.write(text)
             stream.flush()
             os.fsync(stream.fileno())
+        if not private:
+            exists = os.path.exists(path)
+            os.chmod(temporary, stat.S_IMODE(os.stat(path).st_mode) if exists else 0o666 & ~_UMASK)
         os.replace(temporary, path)
     finally:
         if os.path.exists(temporary):
@@ -31,8 +43,8 @@ def atomic_write_text(path, text):
 
 
 def media_identity(path):
-    stat = os.stat(path)
-    return {'path': os.path.realpath(path), 'size': stat.st_size, 'mtime_ns': stat.st_mtime_ns}
+    info = os.stat(path)
+    return {'path': os.path.realpath(path), 'size': info.st_size, 'mtime_ns': info.st_mtime_ns}
 
 
 def asr_versions():

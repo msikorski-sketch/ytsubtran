@@ -383,7 +383,7 @@ def get_gemini_key(force_prompt=False):
                 cfg = {}
             cfg['gemini_api_key'] = key
             from subtitle_workflow import atomic_write_text
-            atomic_write_text(CONFIG_PATH, json.dumps(cfg, ensure_ascii=False, indent=2) + '\n')
+            atomic_write_text(CONFIG_PATH, json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', private=True)
             print(f'✓ Saved to {CONFIG_PATH} (delete that file to remove the key).')
         except OSError:
             pass

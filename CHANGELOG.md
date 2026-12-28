@@ -90,6 +90,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- Translated subtitles and `*.transcription.json` get normal file permissions. They were
+  readable only by their owner, so a media server or a network share could not open them.
 - A Gemini answer made of objects (`[{"translation": "..."}]`) is rejected and Google is
   used instead. Before, that raw structure was written into the subtitles.
 - Google translation works for Chinese (`zh`), Cantonese, Hebrew and other languages whose
