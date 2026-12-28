@@ -598,7 +598,9 @@ def embed_subtitles(video_file, srt_file, output_file, lang_code='und'):
         'ffmpeg', '-y',
         '-i', os.path.abspath(video_file),
         '-i', os.path.abspath(srt_file),
-        '-map', '0', '-map', '1',
+        # Bez ścieżek danych (kod czasowy z kamery) i załączników (czcionki w MKV),
+        # których MP4 nie przyjmuje
+        '-map', '0', '-map', '-0:d?', '-map', '-0:t?', '-map', '1',
         '-c', 'copy', '-c:s', 'mov_text',
         '-metadata:s:s:0', f'language={lang_code}',
         os.path.abspath(output_file),

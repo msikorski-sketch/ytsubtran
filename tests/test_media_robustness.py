@@ -93,3 +93,19 @@ def test_tilde_in_paths_means_the_home_folder(tmp_path, monkeypatch):
     monkeypatch.setattr('builtins.input', lambda prompt: '~/Videos')
     seen.append(yt.prompt_output_dir())
     assert seen == [str(home / 'Videos')] * 2
+
+
+@pytest.mark.parametrize('kind', ['camera timecode', 'mkv attachment'])
+def test_embed_works_with_tracks_mp4_cannot_hold(tmp_path, kind):
+    subtitles = tmp_path / 'in.srt'
+    subtitles.write_text('1\n00:00:00,000 --> 00:00:01,000\nHej\n', encoding='utf-8')
+    if kind == 'camera timecode':
+        video = make_video(tmp_path / 'camera.mov', extra=['-timecode', '01:00:00:00'])
+    else:
+        video = make_video(tmp_path / 'anime.mkv', extra=['-attach', str(subtitles), '-metadata:s:t',
+                                                          'mimetype=application/x-truetype-font'])
+    output = str(tmp_path / 'out.mp4')
+    assert yt.embed_subtitles(str(video), str(subtitles), output, 'pl') == output
+    types = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', output],
+                           capture_output=True, text=True, check=True).stdout.split()
+    assert types[:3] == ['video', 'audio', 'subtitle']
