@@ -2022,9 +2022,9 @@ def load_download_index(output_dir):
 
 def save_download_index(output_dir, index):
     """Zapisuje indeks pobrań. Zwraca True/False (brak zapisu nie jest błędem krytycznym)."""
+    from subtitle_workflow import atomic_write_text
     try:
-        with open(download_index_path(output_dir), 'w', encoding='utf-8') as f:
-            json.dump(index, f, ensure_ascii=False, indent=2)
+        atomic_write_text(download_index_path(output_dir), json.dumps(index, ensure_ascii=False, indent=2))
         return True
     except OSError:
         return False
@@ -2665,9 +2665,9 @@ def save_app_config_value(key, value):
     """
     cfg = load_app_config()
     cfg[key] = value
+    from subtitle_workflow import atomic_write_text
     try:
-        with open(APP_CONFIG_PATH, 'w', encoding='utf-8') as f:
-            json.dump(cfg, f, ensure_ascii=False, indent=2)
+        atomic_write_text(APP_CONFIG_PATH, json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', private=True)
         return True
     except OSError:
         return False
@@ -2807,8 +2807,8 @@ def save_pending_queue(output_dir, urls):
     path = queue_state_path(output_dir)
     try:
         if urls:
-            with open(path, 'w', encoding='utf-8') as f:
-                json.dump({'pending': list(urls)}, f, ensure_ascii=False, indent=2)
+            from subtitle_workflow import atomic_write_text
+            atomic_write_text(path, json.dumps({'pending': list(urls)}, ensure_ascii=False, indent=2))
         elif os.path.exists(path):
             os.remove(path)
         return True

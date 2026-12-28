@@ -90,6 +90,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- A full disk no longer erases the download index, the clipboard queue or
+  `~/.ytsubtran.json` (default folder and Gemini key). They were emptied before the new
+  content was written.
 - Translated subtitles and `*.transcription.json` get normal file permissions. They were
   readable only by their owner, so a media server or a network share could not open them.
 - A Gemini answer made of objects (`[{"translation": "..."}]`) is rejected and Google is

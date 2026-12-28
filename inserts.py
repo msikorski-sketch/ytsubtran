@@ -403,8 +403,8 @@ def clear_gemini_key():
             cfg = {}
         cfg.pop('gemini_api_key', None)
         if cfg:
-            with open(CONFIG_PATH, 'w', encoding='utf-8') as f:
-                json.dump(cfg, f, ensure_ascii=False, indent=2)
+            from subtitle_workflow import atomic_write_text
+            atomic_write_text(CONFIG_PATH, json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', private=True)
         else:
             os.remove(CONFIG_PATH)
     except OSError:
