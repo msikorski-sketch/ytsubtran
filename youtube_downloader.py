@@ -386,6 +386,21 @@ def format_timestamp_vtt(seconds):
     return format_timestamp_srt(seconds).replace(',', '.')
 
 
+def _cues(segments, texts=None):
+    """
+    Kolejne napisy do zapisu: (numer, segment, tekst). Pusta linia kończy napis
+    w SRT i VTT, więc usuwamy ją z tekstu, a segmenty bez tekstu (Whisper czyści
+    tak segmenty zerowej długości) pomijamy.
+    """
+    number = 0
+    for i, segment in enumerate(segments):
+        text = texts[i] if texts is not None else segment['text']
+        text = '\n'.join(line.strip() for line in text.splitlines() if line.strip())
+        if text:
+            number += 1
+            yield number, segment, text
+
+
 def write_vtt(vtt_file, segments, texts=None):
     """
     Zapisuje plik napisów w formacie WebVTT (.vtt) — używany m.in. w odtwarzaczach WWW.
@@ -393,10 +408,11 @@ def write_vtt(vtt_file, segments, texts=None):
     """
     with open(vtt_file, 'w', encoding='utf-8') as f:
         f.write('WEBVTT\n\n')
-        for i, segment in enumerate(segments, 1):
+        for _, segment, text in _cues(segments, texts):
             start = format_timestamp_vtt(segment['start'])
             end = format_timestamp_vtt(segment['end'])
-            text = (texts[i - 1] if texts is not None else segment['text']).strip()
+            # Goły "<" otwiera w VTT znacznik i ukrywa resztę napisu
+            text = text.replace('<', '&lt;').replace('-->', '--&gt;')
             f.write(f'{start} --> {end}\n')
             f.write(f'{text}\n\n')
 
@@ -410,10 +426,9 @@ def write_srt(srt_file, segments, texts=None):
              (używana dla wersji przetłumaczonej)
     """
     with open(srt_file, 'w', encoding='utf-8') as f:
-        for i, segment in enumerate(segments, 1):
+        for i, segment, text in _cues(segments, texts):
             start = format_timestamp_srt(segment['start'])
             end = format_timestamp_srt(segment['end'])
-            text = (texts[i - 1] if texts is not None else segment['text']).strip()
 
             f.write(f'{i}\n')
             f.write(f'{start} --> {end}\n')

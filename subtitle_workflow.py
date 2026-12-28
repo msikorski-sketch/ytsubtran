@@ -95,6 +95,11 @@ def _milliseconds(stamp):
     return ((hours * 60 + minutes) * 60 + int(seconds)) * 1000 + int(millis)
 
 
+def escape_vtt(text):
+    """In WebVTT a bare "<" opens a tag and hides the rest of the cue."""
+    return re.sub(r'<(?!/?[A-Za-z]|\d+:)', '&lt;', text).replace('-->', '--&gt;')
+
+
 @dataclass
 class Cue:
     block: int
@@ -134,7 +139,8 @@ class SubtitleDocument:
         blocks = ['WEBVTT']
         for cue, text in zip(self.cues, texts):
             timing = f'{cue.start.replace(",", ".")} --> {cue.end.replace(",", ".")}'
-            blocks.append(timing + '\n' + '\n'.join(line for line in text.strip().splitlines() if line.strip()))
+            text = '\n'.join(line for line in text.strip().splitlines() if line.strip())
+            blocks.append(timing + '\n' + escape_vtt(text))
         return '\n\n'.join(blocks) + '\n'
 
 

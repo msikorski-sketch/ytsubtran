@@ -90,6 +90,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- Generated SRT/VTT files no longer contain empty cues, and an empty line inside a
+  translated cue no longer hides the text after it. Such files were also refused by
+  `--subtitle-file`.
+- In VTT files a `<` in the spoken text ("if x < 5") no longer hides the rest of the line.
 - A playlist downloaded as MP4 can be downloaded again as MP3 into the same folder. Both
   formats shared one archive, so every item was skipped. MP3 has its own archive now
   (`.ytsubtran_archive_mp3.txt`).
