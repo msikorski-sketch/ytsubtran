@@ -8,7 +8,7 @@
   <img alt="Whisper" src="https://img.shields.io/badge/AI-OpenAI%20Whisper-412991?logo=openai&logoColor=white">
   <img alt="GPU" src="https://img.shields.io/badge/GPU-CUDA%20accelerated-76B900?logo=nvidia&logoColor=white">
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey">
-  <img alt="License" src="https://img.shields.io/badge/License-MIT-green">
+  <img alt="License" src="https://img.shields.io/badge/License-MITNC--1.1-red">
 </p>
 
 <p align="center">
@@ -611,7 +611,9 @@ Issues and pull requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 📜 License
 
-[MIT](LICENSE) — free to use, modify, and share.
+[MITNC-1.1](LICENSE) (MIT + No Capture): free to use, modify, share, and sell, except for the AI
+companies described in Section 2 of the license. It is source-available, not OSI open source.
+Versions released before this change stay under MIT. Dependencies keep their own licenses.
 
 ## ⚖️ Disclaimer
 

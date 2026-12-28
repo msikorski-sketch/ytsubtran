@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Changed
+- License changed from MIT to MITNC-1.1. Earlier releases stay under MIT.
 - Gemini subtitle translation defaults to `gemini-3.5-flash-lite`, Google's
   recommended replacement for the deprecated `gemini-2.5-flash`. Explicit
   `--translate-model` choices remain available.

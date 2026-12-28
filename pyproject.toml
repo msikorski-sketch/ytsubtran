@@ -8,12 +8,12 @@ version = "1.0.0"
 description = "Download YouTube videos and auto-generate or translate subtitles with OpenAI Whisper."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = { text = "LicenseRef-MITNC-1.1" }
 authors = [{ name = "Michał Sikorski" }]
 keywords = ["whisper", "subtitles", "yt-dlp", "transcription", "translation", "youtube", "srt"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
+    "License :: Other/Proprietary License",
     "Operating System :: OS Independent",
     "Environment :: Console",
     "Topic :: Multimedia :: Sound/Audio :: Speech",
