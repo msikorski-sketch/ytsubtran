@@ -90,6 +90,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- A playlist downloaded as MP4 can be downloaded again as MP3 into the same folder. Both
+  formats shared one archive, so every item was skipped. MP3 has its own archive now
+  (`.ytsubtran_archive_mp3.txt`).
+- `--force-download` of a playlist with an unavailable item no longer downloads the good
+  items again with every fallback format, ending with the worst one.
 - `--format mp3` no longer deletes the MP4 of the same video. When the audio-only formats
   were unavailable, the last fallback used the MP4 already in the folder as its source,
   and yt-dlp removed it after the conversion.

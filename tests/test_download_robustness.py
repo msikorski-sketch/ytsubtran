@@ -63,6 +63,13 @@ def test_long_non_ascii_title_fits_the_file_name_limit(playlist, tmp_path, capsy
     assert len(saved.name.encode()) <= 200
 
 
+def test_playlist_as_mp3_after_mp4_is_not_skipped(playlist, tmp_path):
+    out = tmp_path / 'out'
+    yt.download_youtube(playlist, output_dir=str(out))
+    yt.download_youtube(playlist, output_dir=str(out), format_choice='mp3')
+    assert len(list(out.glob('*.mp4'))) == len(list(out.glob('*.mp3'))) == 1
+
+
 @pytest.mark.parametrize('force', [False, True])
 def test_mp3_fallback_keeps_the_video_downloaded_earlier(playlist, tmp_path, force):
     """The server offers only a combined MP4, so mp3 falls back to format "best"."""
@@ -74,3 +81,16 @@ def test_mp3_fallback_keeps_the_video_downloaded_earlier(playlist, tmp_path, for
     yt.download_youtube(url, output_dir=str(out), format_choice='mp3', force_download=force)
     assert video.exists() and (video.read_bytes(), video.stat().st_mtime_ns) == before
     assert len(list(out.glob('*.mp3'))) == (0 if force else 1)
+
+
+def test_forced_playlist_does_not_replace_finished_items_with_fallback_formats(playlist, tmp_path, capsys):
+    """One missing item makes yt-dlp exit with 1, so the fallback strategies run too."""
+    yt.download_youtube(playlist, output_dir=str(tmp_path / 'out'), force_download=True)
+    output = capsys.readouterr().out
+    assert 'Strategy 6/6' in output
+    saves = [line for line in output.splitlines()
+             if line.startswith('[download] Destination:') and '[good]' in line]
+    assert len(saves) == 1
+    # Forcing it again must still download it again.
+    yt.download_youtube(playlist, output_dir=str(tmp_path / 'out'), force_download=True)
+    assert '[download] Destination:' in capsys.readouterr().out

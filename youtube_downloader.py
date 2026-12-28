@@ -1912,6 +1912,14 @@ DOWNLOAD_INDEX_NAME = '.ytsubtran_downloads.json'
 DOWNLOAD_ARCHIVE_NAME = '.ytsubtran_archive.txt'
 
 
+def playlist_archive_name(format_choice):
+    """Osobne archiwum dla mp3: yt-dlp zapisuje samo ID filmu, bez formatu."""
+    if format_choice == 'mp4':
+        return DOWNLOAD_ARCHIVE_NAME
+    root, ext = os.path.splitext(DOWNLOAD_ARCHIVE_NAME)
+    return f'{root}_{format_choice}{ext}'
+
+
 def video_id_from_url(url):
     """11-znakowy identyfikator filmu YouTube z adresu, albo None."""
     match = re.search(r'[?&]v=([0-9A-Za-z_-]{11})', url or '')
@@ -2407,8 +2415,19 @@ def download_youtube(raw_url, format_choice='mp4', generate_subs=False, whisper_
     # Tryb playlisty: pomijanie już pobranych pozycji musi działać per film
     # wewnątrz jednego wywołania, więc korzystamy z własnego mechanizmu yt-dlp
     # (archiwum identyfikatorów w katalogu docelowym).
+    forced_archive = None
+    if playlist_mode and force_download:
+        # Jedna niedostępna pozycja daje kod błędu dla całej listy i uruchamia
+        # następne strategie. Archiwum tylko na ten przebieg pilnuje, żeby nie
+        # nadpisały gotowych plików gorszym formatem (--force-overwrites).
+        import tempfile
+        forced_archive = tempfile.TemporaryDirectory(prefix='ytsubtran_archive_')
+        strategies = [
+            (spec, name, list(extra or []) + ['--download-archive', os.path.join(forced_archive.name, 'ids.txt')])
+            for spec, name, extra in strategies
+        ]
     if playlist_mode and not force_download:
-        archive = os.path.join(output_dir, DOWNLOAD_ARCHIVE_NAME)
+        archive = os.path.join(output_dir, playlist_archive_name(format_choice))
         strategies = [
             (spec, name, list(extra or []) + ['--download-archive', archive])
             for spec, name, extra in strategies
@@ -2444,6 +2463,8 @@ def download_youtube(raw_url, format_choice='mp4', generate_subs=False, whisper_
                 success, downloaded_file, output = attempt_all_strategies(
                     url, strategies, output_template, output_dir, format_choice, cookies_from_browser
                 )
+    if forced_archive:
+        forced_archive.cleanup()
 
     if success:
         print('\n' + '=' * 60)

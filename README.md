@@ -352,8 +352,9 @@ What makes it trustworthy:
   legacy title-only files without an index entry are left untouched.
 - Skipping the download still runs everything else you asked for — subtitles,
   `--resolve` normalization, insert detection — on the existing file.
-- Playlist links use yt-dlp's own download archive (`.ytsubtran_archive.txt`), so
-  already-fetched items are skipped item by item.
+- Playlist links use yt-dlp's own download archive (`.ytsubtran_archive.txt`, or
+  `.ytsubtran_archive_mp3.txt` for MP3), so already-fetched items are skipped item by
+  item.
 - `--force-download` ignores all of this and fetches a fresh copy (overwriting).
 
 ## 🎬 DaVinci Resolve preset (`--resolve`)
