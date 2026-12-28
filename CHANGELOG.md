@@ -90,6 +90,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- Local files such as `Talk: part 1.mp4` or `-clip.mp4` work: ffmpeg took the name for
+  a protocol or an option. `~` is now expanded in `--output-dir=~/x`, `--file=~/x` and at
+  the output folder prompt; before, a folder named `~` was created and the subtitles
+  were saved there, away from the video.
 - ffmpeg no longer reads the keyboard or a pipe. A `q` typed during encoding used to
   cut the video short and still report success, and a shell `while read` loop lost
   its remaining lines.

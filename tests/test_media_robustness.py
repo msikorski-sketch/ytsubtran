@@ -62,3 +62,34 @@ def test_every_ffmpeg_call_is_detached_from_stdin(tmp_path, monkeypatch):
     assert organize.extract_frames(video, n=1)
     organize.transcribe_intro(video, object())
     assert len(calls) == 7 and all(calls)
+
+
+@pytest.mark.parametrize('name', ['Talk: part 1.mp4', '-dash.mp4', "it's 100% \"ok\" żółć.mp4"])
+def test_local_file_names_are_not_read_as_protocols_or_options(tmp_path, monkeypatch, name):
+    if sys.platform == 'win32':
+        pytest.skip('these names are not allowed on Windows')
+    make_video(tmp_path / name)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, 'argv', ['ytsubtran', f'--file={name}', '--resolve-linux', '--output-dir=out'])
+    yt.main()
+    stem = os.path.splitext(name)[0]
+    assert (tmp_path / f'{stem}_resolve.mov').stat().st_size > 1024
+
+
+def test_tilde_in_paths_means_the_home_folder(tmp_path, monkeypatch):
+    home = tmp_path / 'home'
+    work = tmp_path / 'work'
+    home.mkdir()
+    work.mkdir()
+    monkeypatch.setenv('HOME', str(home))
+    monkeypatch.setenv('USERPROFILE', str(home))
+    monkeypatch.chdir(work)
+    seen = []
+    monkeypatch.setattr(yt, 'download_youtube', lambda url, **options: seen.append(options['output_dir']) or True)
+    monkeypatch.setattr(sys, 'argv', ['ytsubtran', 'https://youtu.be/ABCDEFGHIJK', '--output-dir=~/Videos'])
+    yt.main()
+
+    monkeypatch.setattr(sys, 'stdin', type('Tty', (), {'isatty': lambda self: True})())
+    monkeypatch.setattr('builtins.input', lambda prompt: '~/Videos')
+    seen.append(yt.prompt_output_dir())
+    assert seen == [str(home / 'Videos')] * 2

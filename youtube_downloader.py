@@ -2632,7 +2632,7 @@ def prompt_output_dir():
         return default
     # Trim whitespace and any quotes the user might have pasted around the path
     answer = answer.strip().strip('"').strip("'").strip()
-    return answer or default
+    return os.path.abspath(os.path.expanduser(answer)) if answer else default
 
 
 # ---------------------------------------------------------------------------
@@ -3419,6 +3419,13 @@ Examples:
             sys.exit(1)
         print('✓ Gemini key saved. API access has not been verified; --doctor shows key presence only.')
         return
+
+    # Ścieżki bezwzględne: ffmpeg czyta "Wykład: 1.mp4" jako protokół, a "-x.mp4"
+    # jako opcję. Tyldę rozwijamy sami, bo powłoka nie robi tego w --opcja=~/x.
+    for name in ('file', 'subtitle_file', 'output_dir', 'from_list', 'organize'):
+        value = getattr(args, name)
+        if value:
+            setattr(args, name, os.path.abspath(os.path.expanduser(value)))
 
     subtitle_input = args.subtitle_file
     if not subtitle_input and args.file and os.path.splitext(args.file)[1].lower() in ('.srt', '.vtt'):
