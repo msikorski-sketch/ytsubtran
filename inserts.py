@@ -168,7 +168,7 @@ def loudness_timeline(path, duration=0.0):
     # ametadata=print reliably emits the momentary loudness (lavfi.r128.M) for every
     # frame to stdout — ffmpeg's ebur128 does not log those lines in every build.
     out = _run_ffmpeg_progress(
-        ['ffmpeg', '-hide_banner', '-vn', '-i', path,
+        ['ffmpeg', '-nostdin', '-hide_banner', '-vn', '-i', path,
          '-af', 'ebur128=metadata=1,ametadata=mode=print:key=lavfi.r128.M:file=-',
          '-f', 'null', '-'],
         duration=duration, label='loudness scan')
@@ -194,7 +194,7 @@ def scene_cut_times(path, threshold=0.3, duration=0.0):
     cut detection. `-an` skips the audio.
     """
     out = _run_ffmpeg_progress(
-        ['ffmpeg', '-hide_banner', '-an', '-i', path,
+        ['ffmpeg', '-nostdin', '-hide_banner', '-an', '-i', path,
          '-filter:v', f"scale=320:-2,select='gt(scene,{threshold})',showinfo",
          '-f', 'null', '-'],
         duration=duration, label='scene scan')
@@ -274,7 +274,7 @@ def _transcribe_span(path, start, end, model_size='base'):
     tmp = os.path.join(tempfile.mkdtemp(prefix='ytins_'), 'span.wav')
     try:
         subprocess.run(
-            ['ffmpeg', '-y', '-hide_banner', '-ss', f'{start:.3f}', '-to', f'{end:.3f}',
+            ['ffmpeg', '-nostdin', '-y', '-hide_banner', '-ss', f'{start:.3f}', '-to', f'{end:.3f}',
              '-i', os.path.abspath(path), '-ac', '1', '-ar', '16000', tmp],
             capture_output=True, text=True)
         model = whisper.load_model(model_size)
@@ -649,7 +649,7 @@ def cut_segments(path, cut_ranges, output_file):
     filtergraph = ';'.join(parts) + ';' + ''.join(labels) + \
         f"concat=n={len(keeps)}:v=1:a={int(has_audio)}[outv]{audio_output}"
 
-    cmd = ['ffmpeg', '-y', '-hide_banner', '-i', os.path.abspath(path),
+    cmd = ['ffmpeg', '-nostdin', '-y', '-hide_banner', '-i', os.path.abspath(path),
            '-filter_complex', filtergraph, '-map', '[outv]']
     if has_audio:
         cmd += ['-map', '[outa]']
@@ -709,12 +709,12 @@ def extract_clips(path, segments, output_dir, reencode=True):
         name = _clip_filename(idx, s, reason)
         out = os.path.join(output_dir, name)
         if reencode:
-            cmd = ['ffmpeg', '-y', '-hide_banner', '-ss', f'{s:.3f}',
+            cmd = ['ffmpeg', '-nostdin', '-y', '-hide_banner', '-ss', f'{s:.3f}',
                    '-i', os.path.abspath(path), '-t', f'{e - s:.3f}',
                    '-c:v', 'libx264', '-crf', '18', '-preset', 'medium',
                    '-c:a', 'aac', '-b:a', '192k', os.path.abspath(out)]
         else:
-            cmd = ['ffmpeg', '-y', '-hide_banner', '-ss', f'{s:.3f}',
+            cmd = ['ffmpeg', '-nostdin', '-y', '-hide_banner', '-ss', f'{s:.3f}',
                    '-i', os.path.abspath(path), '-t', f'{e - s:.3f}',
                    '-c', 'copy', os.path.abspath(out)]
         r = subprocess.run(cmd, capture_output=True, text=True,

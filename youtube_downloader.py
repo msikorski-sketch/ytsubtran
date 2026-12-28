@@ -496,7 +496,9 @@ def run_ffmpeg(command, cwd=None):
     """Uruchamia ffmpeg, zbierając output (pokazywany tylko przy błędzie). Zwraca (rc, output)."""
     try:
         proc = subprocess.Popen(
-            command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            # Bez DEVNULL ffmpeg czyta klawiaturę/potok: litera "q" kończy
+            # kodowanie w połowie z kodem 0, a pętla "while read" traci linie.
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             text=True, encoding='utf-8', errors='replace', bufsize=1, cwd=cwd
         )
     except FileNotFoundError as e:
@@ -1292,7 +1294,7 @@ def remux_for_resolve(filepath):
 
     tmp = filepath + '.resolve.tmp.mp4'
     cmd = [
-        'ffmpeg', '-y',
+        'ffmpeg', '-nostdin', '-y',
         '-i', filepath,
         '-map', '0',
         '-c', 'copy',

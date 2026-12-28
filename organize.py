@@ -165,7 +165,7 @@ def _frame_times(duration, n):
 def _grab_frame(video, when, out_path, width=720):
     """Extract a single JPEG frame at `when` seconds. Returns True on success."""
     cmd = [
-        'ffmpeg', '-y', '-hide_banner', '-loglevel', 'error',
+        'ffmpeg', '-nostdin', '-y', '-hide_banner', '-loglevel', 'error',
         '-ss', f'{when:.3f}', '-i', os.path.abspath(video),
         '-frames:v', '1', '-vf', f'scale={width}:-2', '-q:v', '3',
         os.path.abspath(out_path),
@@ -210,7 +210,7 @@ def transcribe_intro(video, model, seconds=90):
     wav = os.path.join(workdir, 'intro.wav')
     try:
         subprocess.run(
-            ['ffmpeg', '-y', '-hide_banner', '-loglevel', 'error',
+            ['ffmpeg', '-nostdin', '-y', '-hide_banner', '-loglevel', 'error',
              '-t', str(seconds), '-i', os.path.abspath(video),
              '-ac', '1', '-ar', '16000', wav],
             capture_output=True, text=True, encoding='utf-8', errors='replace')

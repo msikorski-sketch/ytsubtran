@@ -90,6 +90,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   the same name (previously yt-dlp skipped the second one as "already downloaded").
 
 ### Fixed
+- ffmpeg no longer reads the keyboard or a pipe. A `q` typed during encoding used to
+  cut the video short and still report success, and a shell `while read` loop lost
+  its remaining lines.
 - Downloads now include the video ID in their filenames, preventing same-title
   collisions. Existing files are checked before post-processing, and legacy index
   entries pointing different video IDs at one file are not accepted as duplicates.
