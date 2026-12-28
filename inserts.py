@@ -271,7 +271,8 @@ def _transcribe_span(path, start, end, model_size='base'):
         import whisper
     except Exception:
         return ''
-    tmp = os.path.join(tempfile.mkdtemp(prefix='ytins_'), 'span.wav')
+    folder = tempfile.mkdtemp(prefix='ytins_')
+    tmp = os.path.join(folder, 'span.wav')
     try:
         subprocess.run(
             ['ffmpeg', '-nostdin', '-y', '-hide_banner', '-ss', f'{start:.3f}', '-to', f'{end:.3f}',
@@ -283,10 +284,7 @@ def _transcribe_span(path, start, end, model_size='base'):
     except Exception:
         return ''
     finally:
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 def ai_confirm_insert(text, model='llama3.1'):
